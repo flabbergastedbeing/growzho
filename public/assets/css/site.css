@@ -29,10 +29,13 @@
   --mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* metadata only, >= 11px */
   --serif: "Crimson", "Iowan Old Style", Georgia, serif;                          /* testimonial quotes only */
 
-  /* type scale: use these and nothing in between */
-  --t-display: 400 clamp(3rem, 7vw, 7.5rem)/0.94 var(--display);
-  --t-h1: 400 clamp(2.25rem, 4.5vw, 4.25rem)/1.02 var(--display);
-  --t-h2: 400 clamp(1.75rem, 3vw, 2.75rem)/1.08 var(--display);
+  /* type scale: use these and nothing in between.
+     Big sizes (headlines, section spacing, the card and drawings) also follow the window's height:
+     min(Nvw, 1.6·N vh) is unchanged on a 16:10 window (a laptop in full screen), and a shorter window, e.g.
+     with browser tabs and a taskbar, gets the same proportions, just smaller. Body text and UI stay put. */
+  --t-display: 400 clamp(3rem, min(7vw, 11.2vh), 7.5rem)/0.94 var(--display);
+  --t-h1: 400 clamp(2.25rem, min(4.5vw, 7.2vh), 4.25rem)/1.02 var(--display);
+  --t-h2: 400 clamp(1.75rem, min(3vw, 4.8vh), 2.75rem)/1.08 var(--display);
   --t-h3: 500 1.375rem/1.25 var(--sans);
   --t-lead: 400 1.25rem/1.45 var(--sans);
   --t-body: 400 1.0625rem/1.6 var(--sans);
@@ -48,9 +51,9 @@
   --pad: clamp(20px, 5vw, 80px);
   --pad-l: calc(var(--pad) + env(safe-area-inset-left, 0px));
   --pad-r: calc(var(--pad) + env(safe-area-inset-right, 0px));
-  --gutter: clamp(16px, 2.4vw, 32px);
-  --sec: clamp(64px, 9vw, 136px);
-  --sec-head: clamp(32px, 5vw, 80px);
+  --gutter: clamp(16px, min(2.4vw, 3.84vh), 32px);
+  --sec: clamp(64px, min(9vw, 14.4vh), 136px);
+  --sec-head: clamp(32px, min(5vw, 8vh), 80px);
   --nav-h: 64px;
   --safe-t: env(safe-area-inset-top, 0px);
   --r: 4px;      /* controls */
@@ -274,8 +277,8 @@ main p { max-width: 70ch; }
   .hero { grid-template-columns: 1.1fr 1fr; min-height: min(100svh, 860px); }
   .hero-pane { padding-top: 0; }
   .hero-side { aspect-ratio: auto; height: 100%; }
-  .holo { width: min(52%, 330px); margin-bottom: 4%; }
-  .hero .display { font-size: clamp(2.8rem, 5.9vw, 6.6rem); }
+  .holo { width: min(52%, 330px, 34.4vh); margin-bottom: 4%; }
+  .hero .display { font-size: clamp(2.8rem, min(5.9vw, 9.44vh), 6.6rem); }
   .hero-copy { padding: var(--s-6); }
   .hero-k { top: var(--s-5); left: var(--s-6); }
 }
@@ -307,7 +310,7 @@ main p { max-width: 70ch; }
 .svc-d { display: block; margin: 0; color: var(--text-2); max-width: 60ch; }
 @container svc (min-width: 700px) {
   .svc .svc-row > a { grid-template-columns: 64px minmax(0, 1fr) 44px; padding: var(--s-4) 0; }
-  .svc-t { font-size: clamp(2rem, 3.4vw, 2.75rem); }
+  .svc-t { font-size: clamp(2rem, min(3.4vw, 5.44vh), 2.75rem); }
   .svc-body { grid-column: 2 / 3; }
 }
 @container svc (min-width: 1040px) {
@@ -361,7 +364,7 @@ main p { max-width: 70ch; }
   .sector-media { grid-column: 7 / 13; }
   .sector:nth-child(even) .sector-text { grid-column: 8 / 13; }
   .sector:nth-child(even) .sector-media { grid-column: 1 / 7; }
-  .sector:nth-child(even) .sector-art { grid-column: 1 / 7; width: min(80%, 462px); }
+  .sector:nth-child(even) .sector-art { grid-column: 1 / 7; width: min(80%, 462px, 48vh); }
 }
 
 /* ---------- process: vertical (base) → 2×2 (sm–md) → 4 across (lg) ---------- */
@@ -390,7 +393,7 @@ main p { max-width: 70ch; }
 /* ---------- client words ---------- */
 .quotes { display: grid; gap: var(--s-6); }
 .quote { margin: 0; padding-top: var(--s-4); border-top: 1px solid var(--line); }
-.quote blockquote { margin: 0; font: 400 clamp(1.5rem, 1rem + 2vw, 2.75rem)/1.2 var(--serif); letter-spacing: -0.01em; }
+.quote blockquote { margin: 0; font: 400 clamp(1.5rem, min(1rem + 2vw, 1rem + 3.2vh), 2.75rem)/1.2 var(--serif); letter-spacing: -0.01em; }
 .quote figcaption { margin-top: var(--s-3); display: grid; gap: 4px; }
 .quote figcaption b { font: 500 1rem/1.4 var(--sans); }
 @media (min-width: 900px) { .quotes { gap: var(--s-8); } }
@@ -436,7 +439,7 @@ main p { max-width: 70ch; }
 .about-cam::after { content: ""; position: absolute; left: -10%; right: -10%; bottom: calc(var(--cam-floor, 5%) - 1px); height: 1px; background: var(--line-2); }   /* floor: 120% of its width */
 @media (min-width: 600px) { .about-cam { width: 78%; max-width: 240px; margin: var(--s-5) 0 0 10%; } }
 @media (min-width: 900px) {
-  .about-cam { width: clamp(220px, 22vw, 340px); max-width: none; margin: var(--s-6) 0 0; }
+  .about-cam { width: clamp(200px, min(22vw, 35.2vh), 340px); max-width: none; margin: var(--s-6) 0 0; }
 }
 [data-hairline] { display: block; position: relative; aspect-ratio: var(--cam-ar, 3 / 4); touch-action: pan-y; user-select: none; -webkit-user-select: none;
   --hl-sw: 1.1; --hl-plate: var(--bg); --hl-hi: var(--text); --hl-edge: var(--text);
@@ -523,13 +526,13 @@ main p { max-width: 70ch; }
   .form-foot { align-items: flex-start; }
 }
 @media (min-width: 900px) {
-  .panel { grid-column: 1 / 7; position: sticky; top: calc(var(--nav-h) + var(--safe-t) + var(--s-3)); min-height: 560px; padding: var(--s-6); }
+  .panel { grid-column: 1 / 7; position: sticky; top: calc(var(--nav-h) + var(--safe-t) + var(--s-3)); min-height: min(560px, 58.3vh); padding: var(--s-6); }
   .form { grid-column: 7 / 13; padding: var(--s-6); }
   .panel .mail { font-size: 1.25rem; }
 }
 
 /* ---------- footer: brand + tagline + CTA, three link columns, the full-width wordmark, a quiet bar ---------- */
-.foot { border-top: 1px solid var(--line); margin-top: 0; padding-top: clamp(64px, 8vw, 104px); overflow: hidden; }
+.foot { border-top: 1px solid var(--line); margin-top: 0; padding-top: clamp(64px, min(8vw, 12.8vh), 104px); overflow: hidden; }
 .foot-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6) var(--gutter); }
 .foot-brand { grid-column: 1 / -1; }
 .foot-tag { margin: var(--s-3) 0 var(--s-4); max-width: 26ch; font: 400 1.125rem/1.45 var(--sans); letter-spacing: -0.01em; color: var(--text-2); }
@@ -544,7 +547,7 @@ main p { max-width: 70ch; }
 .theme-btn.labelled .t-lbl, .theme-btn.labelled .t-sep { display: inline; font: 400 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
 .theme-btn.labelled .t-sep { color: var(--text-3); }
 .theme-btn.labelled svg { width: 16px; height: 16px; }
-.foot-word { display: block; width: 100%; height: auto; color: var(--text); margin: clamp(56px, 8vw, 96px) 0 clamp(24px, 3vw, 40px); }
+.foot-word { display: block; width: 100%; height: auto; color: var(--text); margin: clamp(56px, min(8vw, 12.8vh), 96px) 0 clamp(24px, min(3vw, 4.8vh), 40px); }
 .foot-home { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; color: var(--text-2); }
 .foot-bar { display: flex; justify-content: space-between; gap: var(--s-2); flex-wrap: wrap; padding: var(--s-3) 0 calc(var(--s-3) + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); color: var(--text-3); }
 @media (min-width: 600px) {
