@@ -520,6 +520,8 @@ main p { max-width: 70ch; }
 .form-status:empty { display: none; }
 .form-status.bad { color: var(--accent); }
 .done { grid-column: 1 / -1; display: grid; gap: var(--s-2); padding: var(--s-3) 0; }
+.form.is-done > :not(.done) { display: none !important; }   /* after sending: only the thank-you shows */
+.done-again { justify-self: start; margin-top: var(--s-2); }
 @media (min-width: 600px) {
   .form { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: var(--s-5); }
   .panel { padding: var(--s-5); min-height: 360px; }
