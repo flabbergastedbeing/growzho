@@ -1,0 +1,21 @@
+{
+  "name": "growzho-site",
+  "private": true,
+  "type": "module",
+  "description": "Growzho website: static front end in public/, one serverless function in api/.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "check:responsive": "node scripts/responsive-check.mjs http://localhost:8080/",
+    "build:preloader": "esbuild src/preloader.js --minify --legal-comments=none --banner:js=\"/* Growzho preloader \u2014 minified build of src/preloader.js (npm run build:preloader) */\" --outfile=public/assets/js/preloader.js",
+    "test:api": "node scripts/test-api.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0",
+    "esbuild": "^0.24.0"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.16"
+  }
+}

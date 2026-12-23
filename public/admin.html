@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en-IN" data-gz="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Admin — Growzho</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <script src="/assets/js/config.js" defer></script>
+  <script src="/assets/js/admin.js" defer></script>
+</head>
+<body class="ad">
+  <header class="nav scrolled">
+    <div class="wrap">
+      <a href="/" class="brand"><svg class="brand-mark" aria-hidden="true"><use href="/assets/img/mark.svg#gz"/></svg><svg class="brand-wm" viewBox="0 0 654 67" aria-hidden="true"><use href="/assets/img/mark.svg#wm"/></svg><span class="sr">Growzho</span> <span class="mono muted">Admin</span></a>
+      <div class="nav-r">
+        <span class="mono muted" id="ad-who"></span>
+        <button type="button" class="theme-btn" data-theme-toggle aria-label="Switch colour theme"><span class="t-lbl">Night</span><span class="t-sep">/</span><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+        <button type="button" class="btn sm ghost" id="ad-out" hidden>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap ad-main">
+    <section id="v-setup" hidden>
+      <p class="label"><b>!</b> Setup needed</p>
+      <h1 class="h1">Not connected yet.</h1>
+      <p class="muted">Add your Supabase URL and anon key to <code>assets/js/config.js</code> and run <code>supabase/schema.sql</code>. Steps are in the README.</p>
+    </section>
+
+    <section id="v-login" hidden>
+      <p class="label"><b>01</b> Sign in</p>
+      <h1 class="h1">Welcome back.</h1>
+      <form id="ad-login" class="ad-login" novalidate>
+        <div class="f"><input id="ad-email" type="email" autocomplete="username" required placeholder=" "><label for="ad-email">Email</label><span class="line"></span></div>
+        <div class="f"><input id="ad-pw" type="password" autocomplete="current-password" required placeholder=" "><label for="ad-pw">Password</label><span class="line"></span></div>
+        <p class="form-status bad" id="ad-login-err" role="alert"></p>
+        <button class="btn" type="submit" id="ad-login-btn">Sign in<span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></button>
+      </form>
+    </section>
+
+    <section id="v-denied" hidden>
+      <p class="label"><b>!</b> No access</p>
+      <h1 class="h1">This account isn’t an admin.</h1>
+      <p class="muted">Ask the site owner to add your account to the admins list.</p>
+    </section>
+
+    <section id="v-dash" hidden>
+      <div class="ad-head">
+        <div><p class="label"><b>02</b> Submissions</p><h1 class="h1">Enquiries.</h1></div>
+        <p class="mono muted" id="ad-count" aria-live="polite"></p>
+      </div>
+      <div class="ad-tools">
+        <div class="f grow"><input id="ad-q" type="search" placeholder=" "><label for="ad-q">Search name, brand, email, message…</label><span class="line"></span></div>
+        <div class="f"><select id="ad-svc" aria-label="Filter by service"><option value="">All services</option></select></div>
+        <button type="button" class="btn sm ghost" id="ad-refresh">Refresh</button>
+        <button type="button" class="btn sm" id="ad-csv">Export CSV</button>
+      </div>
+      <p class="form-status bad" id="ad-err" role="alert"></p>
+      <ul class="ad-list" id="ad-list"></ul>
+    </section>
+  </main>
+</body>
+</html>
