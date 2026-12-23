@@ -144,6 +144,7 @@
       if (res.ok) { done(v.name); return; }
       if (res.status === 400 && res.j && res.j.fields) { showErrors(res.j.fields); setStatus('Please check the highlighted fields.', true); }
       else if (res.status === 429) setStatus('You’ve sent a few requests already. Please try again later, or email us at ' + email + '.', true);
+      else if (res.status === 403 && res.j && res.j.error === 'origin') setStatus('This web address isn’t set up to send enquiries yet. Please email us at ' + email + '.', true);
       else if (res.status === 403) setStatus('We couldn’t verify that request. Please complete the verification again.', true);
       else setStatus('Sorry, that didn’t go through. Please try again, or email us at ' + email + '.', true);
       resetTurnstile();
@@ -163,7 +164,19 @@
     var em = document.createElement('span'); em.className = 'em'; em.textContent = 'Talk soon.'; h.appendChild(em);
     var p = document.createElement('p'); p.className = 'muted';
     p.textContent = 'We have your details and will get back to you using the email or number you shared.';
-    box.appendChild(lab); box.appendChild(h); box.appendChild(p);
-    form.textContent = ''; form.appendChild(box); box.focus();
+    var again = document.createElement('button');
+    again.type = 'button'; again.className = 'btn done-again';
+    again.innerHTML = 'Send another enquiry <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+    again.addEventListener('click', function () {
+      // back to an empty form: fields cleared, errors and status cleared, a fresh verification
+      box.remove(); form.classList.remove('is-done');
+      form.reset(); showErrors({}); setStatus(''); resetTurnstile();
+      var first = form.querySelector('input:not([type=hidden]):not([tabindex="-1"])');
+      if (first) first.focus({ preventScroll: true });
+      form.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    });
+    box.appendChild(lab); box.appendChild(h); box.appendChild(p); box.appendChild(again);
+    // keep the form (and its verification widget) in place, just hidden, so it can be used again
+    form.classList.add('is-done'); form.appendChild(box); box.focus();
   }
 })();
