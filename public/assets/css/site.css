@@ -347,6 +347,9 @@ main p { max-width: 70ch; }
 .shot-box img.edu-1 { object-position: 62% 30%; }      /* keep the speaker's face in frame when cropped */
 .shot-box img.edu-2 { object-position: 76% 50%; }
 .shot-box img.edu-3 { object-position: 55% 50%; }
+.shot-box img.life-1 { object-position: 50% 38%; }
+.shot-box img.life-2 { object-position: 42% 50%; }
+.shot-box img.life-3 { object-position: 38% 50%; }
 /* café sector: the hairline cup and saucer in place of photos (sized like the About camera) */
 .sector-art { grid-column: 1 / -1; position: relative; width: min(82%, 357px); margin: var(--s-2) auto 0; pointer-events: none; }
 .sector-art[data-hairline] { aspect-ratio: var(--cup-ar, 1.28); }
