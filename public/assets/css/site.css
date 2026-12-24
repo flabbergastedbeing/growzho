@@ -589,43 +589,6 @@ main p { max-width: 70ch; }
   .theme-btn.labelled:hover { background: none; }
 }
 
-/* ---------- preloader ----------
-   Six hairline platform glyphs draw in as the page loads, gather, and resolve into the G; then the page opens.
-   Theme tokens only, so it matches light/dark from the first frame. Built by assets/js/preloader.js. */
-html.pl-pending { overflow: hidden; }
-html.pl-pending::before { content: ""; position: fixed; inset: 0; z-index: 99; background: var(--bg); animation: pl-safe-out 0s linear 4s forwards; }   /* cover; fail-safe: lifts after 4s even without JS */
-@keyframes pl-safe-out { to { visibility: hidden; } }
-.pl { --p: 0; --pl-accent: var(--ember); position: fixed; inset: 0; z-index: 100; visibility: visible; background: var(--bg); color: var(--text); clip-path: inset(0 0 0 0); transition: clip-path .7s var(--ease-io); }
-.pl.open { clip-path: inset(0 0 100% 0); }
-.pl-label { position: absolute; top: calc(var(--s-3) + env(safe-area-inset-top, 0px)); left: calc(var(--pad) + env(safe-area-inset-left, 0px)); margin: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 11px; }
-.pl-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--pl-accent); }
-.pl-stage { position: absolute; left: 50%; top: 46%; translate: -50% -50%; display: grid; place-items: center; }
-.pl-row { display: grid; grid-template-columns: repeat(3, 48px); gap: 16px; }
-.pl-tile { width: 48px; height: 48px; border: 1px solid var(--line); border-radius: 8px; display: grid; place-items: center; transition: transform .45s var(--ease), opacity .3s ease; transition-delay: calc(var(--i) * 30ms); }
-.pl-tile svg { width: 100%; height: 100%; overflow: visible; }
-.pl-tile path { fill: none; stroke: var(--text); stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: var(--d, 1); }
-.pl.compose .pl-tile { transform: translate(var(--dx, 0), var(--dy, 0)) scale(.6); opacity: 0; }
-.pl.cached .pl-tile { animation: pl-in .2s ease both; }
-@keyframes pl-in { from { opacity: 0; } }
-.pl-mark { position: absolute; width: 72px; height: 72px; opacity: 0; transition: opacity .2s ease .15s; }
-.pl-mark svg { width: 100%; height: 100%; overflow: visible; }
-.pl-mark path { fill: var(--pl-accent); fill-opacity: 0; fill-rule: evenodd; stroke: var(--text); stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .42s var(--ease-io) .15s, fill-opacity .22s ease .45s; }
-.pl.compose .pl-mark { opacity: 1; }
-.pl.compose .pl-mark path { stroke-dashoffset: 0; fill-opacity: 1; }
-.pl.open .pl-mark, .pl.open .pl-stage { transition: transform .7s var(--ease-io), opacity .3s ease; }
-.pl.open .pl-stage { transform: translateY(-4vh); }
-.pl-foot { position: absolute; left: calc(var(--pad) + env(safe-area-inset-left, 0px)); right: calc(var(--pad) + env(safe-area-inset-right, 0px)); bottom: calc(var(--s-4) + env(safe-area-inset-bottom, 0px)); max-width: var(--max); margin: 0 auto; display: flex; align-items: center; gap: var(--s-2); }
-.pl-track { position: relative; flex: 1; height: 1px; background: var(--line); }
-.pl-fill { position: absolute; inset: 0; background: var(--pl-accent); transform-origin: 0 50%; transform: scaleX(var(--p)); }
-.pl-track::after { content: ""; position: absolute; top: -2.5px; left: calc(var(--p) * 100% - 3px); width: 6px; height: 6px; border-radius: 50%; background: var(--pl-accent); }
-.pl-count { min-width: 3ch; font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; }
-@media (min-width: 600px) {
-  .pl-row { grid-template-columns: repeat(6, 56px); }
-  .pl-tile { width: 56px; height: 56px; }
-  .pl-mark { width: 96px; height: 96px; }
-}
-@media (max-height: 500px) and (orientation: landscape) { .pl-stage { top: 44%; } }
-
 /* ---------- motion budget: one entrance per section ---------- */
 .js [data-reveal]:not(.hero-pane):not(.hero-side) { opacity: 0; transform: translateY(16px); transition: opacity .5s var(--ease), transform .5s var(--ease); transition-delay: calc(min(var(--i, 0), 5) * 60ms); }
 .js [data-reveal]:not(.hero-pane):not(.hero-side).in { opacity: 1; transform: none; }
@@ -641,9 +604,6 @@ html.pl-pending::before { content: ""; position: fixed; inset: 0; z-index: 99; b
 .js .vf .bl { transform: translate(-10px, 10px); } .js .vf .br { transform: translate(10px, 10px); }
 .ready .vf > i { transform: none; }
 
-/* coming from the preloader: the lift and the hero settle are one gesture */
-.from-pl .hero-pane { clip-path: none !important; transition: none !important; }
-.from-pl .hero-side { transition-delay: 0s !important; } .from-pl .holo { transition-delay: .15s, 0s !important; } .from-pl .vf > i { transition-delay: .2s !important; }
 
 /* section headlines rise out of a mask */
 .js .sec-head .h1, .js .about-head .h1 { clip-path: inset(0 0 100% 0); transform: translateY(24px); transition: clip-path .9s var(--ease) .1s, transform .9s var(--ease) .1s; }
