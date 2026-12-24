@@ -1,22 +1,22 @@
 # Growzho website
 
-Static site (no build step, no npm dependencies) plus one serverless function.
+Static site (no build step) plus one serverless function. Its only runtime dependency is nodemailer.
 
 ```
 public/              everything visitors download
   index.html         home page
   privacy.html       privacy policy (fill in the highlighted [brackets])
-  admin.html         enquiries dashboard (noindex, not linked anywhere)
+  .well-known/security.txt  how to report a security problem
   404.html
   assets/css/site.css
   assets/js/theme-init.js   sets light/dark before first paint
   assets/js/main.js         reveals, theme switch, nav, process line, menu, FAQ, REC timecode
   assets/js/gl.js           WebGL drifting gradient (re-creation of the old ShaderGradient): hero stage + contact panel
   assets/js/contact.js      form → /api/contact
-  assets/js/admin.js        dashboard (Supabase REST, no SDK)
   assets/js/config.js       PUBLIC settings only
   assets/fonts/             self-hosted Inter, Inter Display, Crimson Text, Space Mono (all SIL OFL)
 api/contact.js       server function: validates, checks Turnstile, stores with the service key
+reference/admin/     the old /admin dashboard, switched off (see Security notes to turn it back on)
 supabase/schema.sql  tables, row-level security, admins, flood limits (upgrades the old database too)
 vercel.json          security headers (CSP, HSTS, etc.), clean URLs
 ```
@@ -27,10 +27,11 @@ Front end only (the form will show its error state because there is no API):
 
     npx serve public        # or: python3 -m http.server -d public 8080
 
-Full stack, including the form: `npx vercel dev` with the variables from `.env.example` in a `.env` file.
-For local testing Cloudflare provides test keys that always pass:
-site key `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA`.
-Don't use them in production.
+Full stack, including the form: put the team's local `.env` (testing bot-check key, your own Gmail app password)
+in the project folder and run `npx vercel dev`, then open http://localhost:3000.
+On localhost the form uses Cloudflare's public testing site key by itself (`1x00000000000000000000AA`), and the
+`.env` uses the matching testing secret (`1x0000000000000000000000000000000AA`), so the check always passes.
+The live site refuses a testing secret (it answers "not configured"), so it can't be switched off by mistake.
 
 ## Responsive check (dev only)
 
@@ -44,12 +45,9 @@ Breakpoints are documented at the top of `site.css` (base / sm 600 / md 900 / lg
 
 ## Preloader
 
-The home page opens with a short preloader: six hairline platform glyphs draw in as the page loads, gather into the centre and become the Growzho G, then the page lifts away and the hero continues the motion. About 2.1s on a first visit, about 1.3s to the hero when files are cached, and never more than 3.6s. On a slow connection it steps aside rather than add a wait.
-
-- It shows only on the home page, once per browser session, and never with reduced motion, a deep link (`/#contact`) or automated browsers. Any click, tap, scroll or key skips straight to the reveal.
-- Edit `src/preloader.js`, then run `npm run build:preloader` to write the minified `public/assets/js/preloader.js` (about 4.8KB; keep it under 5KB). Styles are in the "preloader" section of `site.css`.
-- If the script fails to load, a CSS fail-safe shows the page after 4s.
-- The earlier preloader is kept in `reference/original-preloader/` for reading only; it is not deployed.
+Removed: the home page now shows the hero straight away, which is better for loading speed (the loading screen
+covered the main content, so the browser counted the page as loaded only after it lifted). The last version is kept
+in `reference/preloader/` for reading only; it is not deployed.
 
 ## Set up (one time)
 
@@ -85,7 +83,7 @@ The home page opens with a short preloader: six hairline platform glyphs draw in
 - [ ] Supply the photos, showreel and metrics listed in `TODO-ASSETS.md`.
 - [ ] Old Supabase setup: after running the new schema, confirm the "anyone can submit" policy is gone.
 - [ ] Test the live form once: check the email arrives (and isn't in spam), press Reply to check it goes to the
-      sender, then delete the test entry in /admin.
+      sender.
 - [ ] Email deliverability: make sure the sending domain has SPF, DKIM and DMARC set up (your email provider's
       setup guide covers it), or enquiries may land in spam.
 - [ ] Check headers at https://securityheaders.com and the CSP in the browser console (no red errors).
@@ -98,13 +96,36 @@ The home page opens with a short preloader: six hairline platform glyphs draw in
 - Mail safety: every value is validated, header values can't contain line breaks (no header injection), the HTML
   email escapes everything the visitor typed, and mail only ever goes to `MAIL_TO`, never to an address the visitor
   enters. If sending fails but the backup saved it, the visitor still sees success and nothing is lost.
-- Run `npm run test:api` to check the form endpoint (27 tests with fake Cloudflare, Supabase and SMTP; no network).
+- Only plain email addresses are accepted (no quotes, comments, brackets or commas), and invisible or control
+  characters are removed from every field, so disguised text and unusual address syntax never reach the mail library.
+- The Turnstile token must come from our widget (action `contact`) on an address listed in `ALLOWED_ORIGINS`.
+- Limits per server instance: 6 enquiries per visitor IP per 10 minutes, 3 per email address per day. Every outside
+  call (Cloudflare, Supabase, SMTP) has a timeout.
+- Run `npm run test:api` to check the form endpoint (46 tests with fake Cloudflare, Supabase and SMTP; no network).
 - The database independently limits floods (3 per email per day, 60 per hour) and only admins (by user ID) can read or delete.
 - Strict Content-Security-Policy: no inline scripts or styles, no third-party code except Cloudflare Turnstile.
   Fonts and the WebGL gradient are local, so no visitor data goes to font or CDN hosts.
-- Admin session lives in `sessionStorage` (cleared when the tab closes). All data is rendered as text, never HTML.
-  CSV export neutralises spreadsheet formulas.
-- If you use a custom domain for Supabase, update `connect-src` in `vercel.json` and the URL check in `admin.js`.
+- No script builds HTML from text (`innerHTML` is not used anywhere), and inline event handlers are blocked by CSP.
+- Extra headers: Cross-Origin-Resource-Policy, Origin-Agent-Cluster, a Permissions-Policy that switches off every
+  device feature the site doesn't use, and a locked-down CSP on `/api/` responses.
+- `/admin` is switched off: the site emails enquiries, so the dashboard isn't needed. `vercel.json` sends `/admin` to
+  the home page even if old copies of the files are still in the repository. To turn it back on, move the files in
+  `reference/admin/` back to `public/` and `public/assets/js/`, add the Supabase URL and anon key to `config.js`,
+  add `https://*.supabase.co` to `connect-src` and remove the three `/admin` redirects in `vercel.json`.
+
+### Account and dashboard settings (no code)
+
+- Turn on two-step sign-in for GitHub, Vercel, Cloudflare and the Gmail account. Anyone who gets into one of them can
+  change the site or read enquiries.
+- Vercel → Project → Firewall: add one rate-limit rule (free plans allow one): path `/api/contact`, 10 requests per
+  10 minutes per IP, action Deny. This is a hard limit across all servers, in front of the function.
+- Vercel → Project → Settings → Deployment Protection: keep Vercel Authentication on for preview deployments.
+- Vercel → Environment Variables: `SMTP_PASS`, `TURNSTILE_SECRET_KEY` (and `SUPABASE_SERVICE_ROLE_KEY` if used) marked
+  Sensitive. If one ever leaks, make a new one (new Gmail app password / rotate the Turnstile secret) and redeploy.
+- Cloudflare Turnstile → Hostnames: only the site's own addresses.
+- Once growzho.in is live: if nobody sends email from @growzho.in, add DNS records that stop others faking it:
+  TXT `@` `v=spf1 -all` and TXT `_dmarc` `v=DMARC1; p=reject`. If @growzho.in email is used, follow that email
+  provider's SPF/DKIM/DMARC guide instead.
 
 ## Editing
 
