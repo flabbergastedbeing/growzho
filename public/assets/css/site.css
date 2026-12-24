@@ -343,6 +343,10 @@ main p { max-width: 70ch; }
 .shot { margin: 0; display: grid; gap: var(--s-1); flex: 0 0 78%; scroll-snap-align: start; }
 .shot-box { position: relative; border-radius: var(--r-lg); background: var(--bg-2); border: 1px dashed var(--line-2); display: grid; place-items: center; aspect-ratio: 4 / 5; overflow: hidden; }
 .shot-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.shot-box:has(img) { border: 0; }                      /* real photo: no placeholder outline */
+.shot-box img.edu-1 { object-position: 62% 30%; }      /* keep the speaker's face in frame when cropped */
+.shot-box img.edu-2 { object-position: 76% 50%; }
+.shot-box img.edu-3 { object-position: 55% 50%; }
 /* café sector: the hairline cup and saucer in place of photos (sized like the About camera) */
 .sector-art { grid-column: 1 / -1; position: relative; width: min(82%, 357px); margin: var(--s-2) auto 0; pointer-events: none; }
 .sector-art[data-hairline] { aspect-ratio: var(--cup-ar, 1.28); }
