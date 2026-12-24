@@ -12,23 +12,17 @@
   /* ---------- hero headline: the only line-mask reveal ---------- */
   var heroTitle = $('#hero-title');
   if (heroTitle) $$('.ln > span', heroTitle).forEach(function (s, i) { s.style.setProperty('--i', i); });
-  // the hero entrance (and the hero gradient / reel) starts after the preloader opens, or right away without it
+  // the hero entrance (card, viewfinder, hero gradient, reel) starts on the first frames
   var heroStarted = false;
-  function startHero(fromPreloader) {
+  function startHero() {
     if (heroStarted) return; heroStarted = true;
-    if (fromPreloader) html.classList.add('from-pl');
     html.classList.add('ready');
     if (heroTitle) heroTitle.classList.add('in');
     var hgl = $('#hero-gl');
     if (hgl && window.GZGL) window.GZGL.plane(hgl);
     $$('video.reel-media').forEach(function (v) { if (!reduce) { var pr = v.play && v.play(); if (pr && pr.catch) pr.catch(function () {}); } });
   }
-  if (html.classList.contains('pl-pending') && window.GZ_PRELOAD) {
-    try { window.GZ_PRELOAD(function () { startHero(true); }); } catch (e) { html.classList.remove('pl-pending'); startHero(false); }
-  } else {
-    html.classList.remove('pl-pending');
-    requestAnimationFrame(function () { requestAnimationFrame(function () { startHero(false); }); });
-  }
+  requestAnimationFrame(function () { requestAnimationFrame(startHero); });
 
   /* ---------- one entrance per section: 16px fade-up, 60ms stagger ---------- */
   var reveals = $$('[data-reveal]');
